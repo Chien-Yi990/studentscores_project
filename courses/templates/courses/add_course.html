@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>新增課程</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-right: 10px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+        .error-message {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .success-message {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>新增課程</h1>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="{% if message.tags == 'error' %}error-message{% else %}success-message{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="course_code">課程代碼：</label>
+            <input type="text" id="course_code" name="course_code" value="{{ course_code|default:'' }}" required>
+            <small style="display: block; color: #666; margin-top: 5px;">請輸入1-10位的數字或英文字母（例如：1111 或 CS101）</small>
+        </div>
+        <div class="form-group">
+            <label for="course_name">課程名稱：</label>
+            <input type="text" id="course_name" name="course_name" value="{{ course_name|default:'' }}" required>
+        </div>
+        <div class="form-group">
+            <label for="teacher">任課教師：</label>
+            <input type="text" id="teacher" name="teacher" value="{{ teacher|default:'' }}" required>
+        </div>
+        
+        <button type="submit" class="btn">新增課程</button>
+        <a href="{% url 'course_list' %}" class="btn btn-secondary">取消</a>
+    </form>
+</body>
+</html>

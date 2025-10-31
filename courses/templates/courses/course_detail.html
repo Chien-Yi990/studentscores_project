@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ course.course_name }} - 課程詳細資訊</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        .course-info {
+            margin-bottom: 30px;
+        }
+        .course-info p {
+            margin: 10px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f5f5f5;
+        }
+        .back-link {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-top: 20px;
+        }
+        .back-link:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="course-info">
+        <h1>{{ course.course_name }}</h1>
+        <p><strong>課程代碼：</strong>{{ course.course_code }}</p>
+        <p><strong>任課教師：</strong>{{ course.teacher }}</p>
+        {% if course.get_course_average %}
+        <p><strong>課程平均：</strong>{{ course.get_course_average|floatformat:2 }}</p>
+        {% endif %}
+    </div>
+
+    <h2>修課學生名單</h2>
+    <table>
+        <tr>
+            <th>學生姓名</th>
+            <th>期中考成績</th>
+            <th>期末考成績</th>
+            <th>平均分數</th>
+        </tr>
+        {% for enrollment in enrollments %}
+        <tr>
+            <td>{{ enrollment.student.username }}</td>
+            <td>{{ enrollment.midterm_score|default:"尚未登記" }}</td>
+            <td>{{ enrollment.final_score|default:"尚未登記" }}</td>
+            <td>
+                {% if enrollment.midterm_score and enrollment.final_score %}
+                    {{ enrollment.get_average_score }}
+                {% else %}
+                    尚未計算
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">目前沒有學生選修此課程</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <a href="{% url 'course_list' %}" class="back-link">返回課程列表</a>
+</body>
+</html>

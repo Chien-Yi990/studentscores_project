@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>成績系統</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        .welcome {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .button {
+            display: inline-block;
+            text-align: center;
+            font-size: 1.2em;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+        .button-container {
+            text-align: center;
+        }
+        .user-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="welcome">
+        <h1>歡迎使用成績系統</h1>
+    </div>
+    
+    {% if user.is_authenticated %}
+    <div class="user-info">
+        <p>歡迎, {{ user.username }}！</p>
+    </div>
+    <div class="button-container">
+        <a href="{% url 'course_list' %}" class="button">查看課程</a>
+        <a href="{% url 'logout' %}" class="button" style="background-color: #6c757d;">登出</a>
+    </div>
+    {% else %}
+    <div class="button-container">
+        <a href="{% url 'login' %}" class="button">登入系統</a>
+    </div>
+    {% endif %}
+</body>
+</html>
