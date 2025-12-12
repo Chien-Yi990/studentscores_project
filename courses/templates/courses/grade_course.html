@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.course_name }} - 成績管理{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h1>📊 成績管理</h1>
+        <div style="font-size: 1.1rem; color: var(--text-secondary);">
+            {{ course.course_name }} <span class="user-pill">{{ course.course_code }}</span>
+        </div>
+    </div>
+    <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary">
+        ← 返回儀表板
+    </a>
+</div>
+
+<div class="card">
+    {% if enrollments %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="min-width: 200px;">學生</th>
+                        <th style="text-align: center; width: 200px;">期中考成績</th>
+                        <th style="text-align: center; width: 200px;">期末考成績</th>
+                        <th style="text-align: center;">目前平均</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enrollment in enrollments %}
+                    <tr>
+                        <td data-label="學生">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                {% if enrollment.student.profile.avatar %}
+                                    <img src="{{ enrollment.student.profile.avatar.url }}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: bold;">
+                                        {{ enrollment.student.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div style="font-weight: 500;">
+                                        {{ enrollment.student.get_full_name|default:enrollment.student.username }}
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                                        {{ enrollment.student.email }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="text-align: center;" data-label="期中考成績">
+                            <input type="number" step="0.5" min="0" max="100" 
+                                   name="midterm_{{ enrollment.id }}" 
+                                   value="{{ enrollment.midterm_score|default:'' }}"
+                                   class="form-control"
+                                   style="text-align: center; font-weight: 600;"
+                                   placeholder="-">
+                        </td>
+                        <td style="text-align: center;" data-label="期末考成績">
+                            <input type="number" step="0.5" min="0" max="100" 
+                                   name="final_{{ enrollment.id }}" 
+                                   value="{{ enrollment.final_score|default:'' }}"
+                                   class="form-control"
+                                   style="text-align: center; font-weight: 600;"
+                                   placeholder="-">
+                        </td>
+                        <td style="text-align: center;" data-label="目前平均">
+                            {% if enrollment.get_average_score %}
+                                <span style="font-weight: 700; color: var(--primary-color);">
+                                    {{ enrollment.get_average_score|floatformat:1 }}
+                                </span>
+                            {% else %}
+                                <span style="color: var(--text-secondary);">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+            <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary">取消</a>
+            <button type="submit" class="btn btn-primary">
+                💾 儲存成績
+            </button>
+        </div>
+    </form>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">📝</div>
+        <h3>暫無學生選修</h3>
+        <p style="color: var(--text-secondary);">目前沒有學生選修此課程，無法進行評分。</p>
+        <div style="margin-top: 2rem;">
+            <a href="{% url 'teacher_dashboard' %}" class="btn btn-primary">返回儀表板</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

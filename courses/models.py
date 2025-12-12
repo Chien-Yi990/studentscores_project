@@ -9,6 +9,19 @@ def validate_course_code(value):
     if not (value.isalnum() or value.isdigit()):
         raise ValidationError('課程代碼只能包含字母和數字')
 
+class UserProfile(models.Model):
+    ROLE_CHOICES = [
+        ('student', '學生'),
+        ('teacher', '教師'),
+        ('admin', '管理者'),
+    ]
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    avatar = models.ImageField(upload_to='avatars/', null=True, blank=True, verbose_name='個人頭像')
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='student', verbose_name='角色')
+
+    def __str__(self):
+        return f"{self.user.username} - {self.get_role_display()}"
+
 class Course(models.Model):
     course_code = models.CharField(
         max_length=10, 
@@ -20,9 +33,11 @@ class Course(models.Model):
         max_length=100,
         help_text='請輸入課程名稱'
     )
-    teacher = models.CharField(
-        max_length=100,
-        help_text='請輸入授課教師姓名'
+    teacher = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='taught_courses',
+        verbose_name='授課教師'
     )
     students = models.ManyToManyField(User, through='Enrollment')
 
@@ -39,13 +54,8 @@ class Course(models.Model):
         
         return total_score / valid_count if valid_count > 0 else None
 
-    # def __str__(self):
-    #     return f"{self.course_code} - {self.course_name}"
-
-    # class Meta:
-    #     ordering = ['course_code']
-    #     verbose_name = '課程'
-    #     verbose_name_plural = '課程'
+    def __str__(self):
+        return f"{self.course_code} - {self.course_name}"
 
 class Enrollment(models.Model):
     student = models.ForeignKey(
@@ -85,11 +95,15 @@ class Enrollment(models.Model):
            (self.final_score is not None and self.final_score > 100):
             raise ValidationError({'final_score': '期末考成績必須在0到100之間'})
 
-    # def __str__(self):
-    #     return f"{self.course.course_code} - {self.student.username}"
+    class Meta:
+        unique_together = ('student', 'course')
 
-    # class Meta:
-    #     unique_together = ('student', 'course')
-    #     ordering = ['course__course_code', 'student__username']
-    #     verbose_name = '選課記錄'
-    #     verbose_name_plural = '選課記錄'
+class Comment(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='comments')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    content = models.TextField(verbose_name='留言內容')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username} on {self.course}"

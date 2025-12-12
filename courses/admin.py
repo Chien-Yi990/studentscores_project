@@ -3,7 +3,8 @@ from django.contrib.messages import error, success
 from django.db.models import Avg, F
 from django.forms import ModelForm, NumberInput, ValidationError
 from django.utils.html import format_html
-from .models import Course, Enrollment
+from .models import Course, Enrollment, UserProfile, Comment
+from django.contrib.auth.models import User
 
 class ScoreInput(NumberInput):
     def __init__(self, attrs=None):
@@ -183,3 +184,29 @@ class EnrollmentAdmin(admin.ModelAdmin):
 
 admin.site.register(Course, CourseAdmin)
 admin.site.register(Enrollment, EnrollmentAdmin)
+
+class UserProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'role', 'get_avatar_preview')
+    list_filter = ('role',)
+    search_fields = ('user__username', 'user__first_name')
+    
+    def get_avatar_preview(self, obj):
+        if obj.avatar:
+            return format_html('<img src="{}" width="50" height="50" style="border-radius: 50%;"/>', obj.avatar.url)
+        return '-'
+    get_avatar_preview.short_description = '頭像預覽'
+
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ('user', 'course', 'get_content_preview', 'created_at', 'updated_at')
+    list_filter = ('course', 'created_at')
+    search_fields = ('user__username', 'course__course_name', 'content')
+    readonly_fields = ('created_at', 'updated_at')
+    
+    def get_content_preview(self, obj):
+        if len(obj.content) > 50:
+            return obj.content[:50] + '...'
+        return obj.content
+    get_content_preview.short_description = '留言內容預覽'
+
+admin.site.register(UserProfile, UserProfileAdmin)
+admin.site.register(Comment, CommentAdmin)

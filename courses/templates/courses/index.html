@@ -1,56 +1,332 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>成績系統</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
+{% extends 'base.html' %}
+
+{% block title %}首頁 - 成績管理系統{% endblock %}
+
+{% block styles %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        color: white;
+        padding: 4rem 2rem;
+        border-radius: 12px;
+        margin-bottom: 3rem;
+        text-align: center;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .hero h1 {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .hero p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0;
+    }
+
+    .welcome-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--primary-color);
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .user-info h2 {
+        margin: 0 0 0.5rem 0;
+        color: var(--text-color);
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .role-badge.admin {
+        background: #fadbd8;
+        color: #c0392b;
+    }
+
+    .role-badge.teacher {
+        background: #d5f4e6;
+        color: #16a085;
+    }
+
+    .role-badge.student {
+        background: var(--primary-light);
+        color: var(--primary-color);
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .feature-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-4px);
+    }
+
+    .feature-card .icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+        margin: 0 0 0.5rem 0;
+        color: var(--text-color);
+        font-size: 1.1rem;
+    }
+
+    .feature-card p {
+        margin: 0;
+        color: var(--text-light);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .action-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .guest-section {
+        text-align: center;
+    }
+
+    .guest-section h2 {
+        color: var(--text-color);
+        margin-bottom: 2rem;
+    }
+
+    .guest-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .guest-buttons .btn {
+        font-size: 1.05rem;
+        padding: 1rem 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .hero {
+            padding: 2rem 1rem;
         }
-        .welcome {
+
+        .hero h1 {
+            font-size: 1.8rem;
+        }
+
+        .user-profile {
+            flex-direction: column;
             text-align: center;
-            margin-bottom: 30px;
         }
-        .button {
-            display: inline-block;
-            text-align: center;
-            font-size: 1.2em;
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            margin: 10px;
+
+        .avatar {
+            width: 100px;
+            height: 100px;
         }
-        .button:hover {
-            background-color: #0056b3;
+
+        .features-grid {
+            grid-template-columns: 1fr;
         }
-        .button-container {
-            text-align: center;
+
+        .action-buttons {
+            grid-template-columns: 1fr;
         }
-        .user-info {
-            text-align: center;
-            margin-bottom: 20px;
+
+        .guest-buttons {
+            flex-direction: column;
         }
-    </style>
-</head>
-<body>
-    <div class="welcome">
-        <h1>歡迎使用成績系統</h1>
+
+        .guest-buttons .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>歡迎使用成績管理系統</h1>
+    <p>專業的學生成績追蹤和教學管理平台</p>
+</div>
+
+{% if user.is_authenticated %}
+<div class="welcome-card">
+    <div class="user-profile">
+        <div class="avatar">
+            {{ user.first_name|default:user.username|make_list|first|upper }}
+        </div>
+        <div class="user-info">
+            <h2>歡迎回來，{{ user.first_name|default:user.username }}！</h2>
+            {% if user.is_superuser %}
+                <span class="role-badge admin">🔐 系統管理者</span>
+            {% elif user.profile.role == 'teacher' %}
+                <span class="role-badge teacher">👨‍🏫 授課教師</span>
+            {% else %}
+                <span class="role-badge student">👨‍🎓 學生</span>
+            {% endif %}
+        </div>
     </div>
-    
-    {% if user.is_authenticated %}
-    <div class="user-info">
-        <p>歡迎, {{ user.username }}！</p>
-    </div>
-    <div class="button-container">
-        <a href="{% url 'course_list' %}" class="button">查看課程</a>
-        <a href="{% url 'logout' %}" class="button" style="background-color: #6c757d;">登出</a>
-    </div>
+</div>
+
+<div class="features-grid">
+    {% if user.is_superuser %}
+        <div class="feature-card">
+            <div class="icon">🔐</div>
+            <h3>系統管理</h3>
+            <p>管理教師帳號、課程配置和系統設定</p>
+            <div class="action-buttons" style="margin-top: 1rem;">
+                <a href="{% url 'register_teacher' %}" class="btn btn-primary btn-sm">新增教師</a>
+                <a href="{% url 'add_course' %}" class="btn btn-primary btn-sm">新增課程</a>
+            </div>
+        </div>
+    {% elif user.profile.role == 'teacher' %}
+        <div class="feature-card">
+            <div class="icon">📊</div>
+            <h3>教師面板</h3>
+            <p>查看課程、管理學生成績</p>
+            <div class="action-buttons" style="margin-top: 1rem;">
+                <a href="{% url 'teacher_dashboard' %}" class="btn btn-primary btn-sm">進入面板</a>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">📖</div>
+            <h3>新增課程</h3>
+            <p>為您的教學課程創建新的課程</p>
+            <div class="action-buttons" style="margin-top: 1rem;">
+                <a href="{% url 'add_course' %}" class="btn btn-primary btn-sm">新增課程</a>
+            </div>
+        </div>
     {% else %}
-    <div class="button-container">
-        <a href="{% url 'login' %}" class="button">登入系統</a>
-    </div>
+        <div class="feature-card">
+            <div class="icon">📚</div>
+            <h3>我的課程</h3>
+            <p>查看已選修課程和成績統計</p>
+            <div class="action-buttons" style="margin-top: 1rem;">
+                <a href="{% url 'course_list' %}" class="btn btn-primary btn-sm">查看課程</a>
+            </div>
+        </div>
     {% endif %}
-</body>
-</html>
+
+    <div class="feature-card">
+        <div class="icon">⚙️</div>
+        <h3>個人設定</h3>
+        <p>編輯個人資料、上傳頭像</p>
+        <div class="action-buttons" style="margin-top: 1rem;">
+            <a href="{% url 'edit_profile' %}" class="btn btn-primary btn-sm">編輯資料</a>
+        </div>
+    </div>
+
+    {% if user.is_superuser %}
+        <div class="feature-card">
+            <div class="icon">🛠️</div>
+            <h3>管理後台</h3>
+            <p>訪問 Django 管理後台進行高級配置</p>
+            <div class="action-buttons" style="margin-top: 1rem;">
+                <a href="/admin/" class="btn btn-primary btn-sm">進入後台</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="welcome-card guest-section">
+    <h2>開始使用成績管理系統</h2>
+    <p style="color: var(--text-light); margin-bottom: 2rem; font-size: 1.05rem;">
+        選擇以下選項開始使用我們的系統
+    </p>
+    <div class="guest-buttons">
+        <a href="{% url 'login' %}" class="btn btn-primary">
+            🔑 登入系統
+        </a>
+        <a href="{% url 'register_student' %}" class="btn btn-secondary">
+            ✍️ 註冊學生帳號
+        </a>
+    </div>
+</div>
+
+<div class="features-grid">
+    <div class="feature-card">
+        <div class="icon">👨‍🎓</div>
+        <h3>學生功能</h3>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+            <li>✓ 加選和退選課程</li>
+            <li>✓ 查看課程成績</li>
+            <li>✓ 課程留言討論</li>
+            <li>✓ 學期平均統計</li>
+        </ul>
+    </div>
+
+    <div class="feature-card">
+        <div class="icon">👨‍🏫</div>
+        <h3>教師功能</h3>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+            <li>✓ 管理課程</li>
+            <li>✓ 查看選課學生</li>
+            <li>✓ 錄入成績</li>
+            <li>✓ 課程統計</li>
+        </ul>
+    </div>
+
+    <div class="feature-card">
+        <div class="icon">🔐</div>
+        <h3>管理功能</h3>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+            <li>✓ 教師帳號管理</li>
+            <li>✓ 課程配置</li>
+            <li>✓ 系統監督</li>
+            <li>✓ 數據管理</li>
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

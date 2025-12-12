@@ -1,80 +1,41 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>登入</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #f5f5f5;
-        }
-        .login-container {
-            background: white;
-            padding: 30px;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            width: 300px;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-        }
-        input[type="text"],
-        input[type="password"] {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-        button {
-            width: 100%;
-            padding: 10px;
-            background-color: #007bff;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        button:hover {
-            background-color: #0056b3;
-        }
-        .error-message {
-            color: red;
-            margin-bottom: 10px;
-        }
-    </style>
-</head>
-<body>
-    <div class="login-container">
-        <h2 style="text-align: center;">登入成績系統</h2>
-        
-        {% if form.errors %}
-        <div class="error-message">
-            使用者名稱或密碼錯誤，請重試。
-        </div>
-        {% endif %}
+{% extends 'base.html' %}
 
-        <form method="post">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="username">使用者名稱：</label>
-                <input type="text" name="username" id="username" required>
-            </div>
-            <div class="form-group">
-                <label for="password">密碼：</label>
-                <input type="password" name="password" id="password" required>
-            </div>
-            <button type="submit">登入</button>
-            <input type="hidden" name="next" value="{{ next }}">
-        </form>
+{% block title %}登入 - 成績系統{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 450px; margin: 4rem auto; padding: 1.5rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="color: var(--primary-color); font-size: 1.8rem; margin-bottom: 0.5rem;">🔑</h2>
+        <h2>登入成績系統</h2>
     </div>
-</body>
-</html>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="username">使用者名稱</label>
+            <input type="text" name="username" id="username" class="form-control" required placeholder="請輸入帳號" autofocus>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="password">密碼</label>
+            <input type="password" name="password" id="password" class="form-control" required placeholder="請輸入密碼">
+        </div>
+
+        <div style="display: grid; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="justify-content: center; width: 100%;">登入</button>
+        </div>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.95rem;">
+            還沒有帳號？
+            <div style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="{% url 'register_student' %}" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">註冊學生帳號</a>
+                <span style="color: var(--text-secondary); font-size: 0.85rem;">或</span>
+                <a href="{% url 'register_teacher' %}" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">註冊教師帳號</a>
+            </div>
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}">
+    </form>
+</div>
+{% endblock %}

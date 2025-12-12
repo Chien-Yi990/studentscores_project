@@ -1,145 +1,133 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>我的課程</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            table-layout: fixed;
-        }
-        th, td {
-            padding: 10px;
-            border: 1px solid #ddd;
-            text-align: left;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        th {
-            background-color: #f5f5f5;
-        }
-        td:first-child {
-            width: 20%;
-        }
-        td:nth-child(2) {
-            width: 15%;
-        }
-        td:nth-child(3) {
-            width: 15%;
-        }
-        td:nth-child(4), 
-        td:nth-child(5), 
-        td:nth-child(6) {
-            width: 12%;
-            text-align: center;
-        }
-        td:last-child {
-            width: 14%;
-            text-align: center;
-        }
-        .add-course {
-            margin-bottom: 20px;
-        }
-        .btn {
-            display: inline-block;
-            padding: 8px 16px;
-            background-color: #007bff;
-            color: white;
-            text-decoration: none;
-            border-radius: 4px;
-            margin-right: 10px;
-        }
-        .btn:hover {
-            background-color: #0056b3;
-        }
-        .btn-danger {
-            background-color: #dc3545;
-        }
-        .btn-danger:hover {
-            background-color: #c82333;
-        }
-        .messages {
-            margin-bottom: 20px;
-        }
-        .message {
-            padding: 10px;
-            margin-bottom: 10px;
-            border-radius: 4px;
-        }
-        .success {
-            background-color: #d4edda;
-            color: #155724;
-        }
-        .warning {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-    </style>
-</head>
-<body>
-    <h1>我的課程</h1>
+{% extends 'base.html' %}
 
-    {% if messages %}
-    <div class="messages">
-        {% for message in messages %}
-        <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
-            {{ message }}
-        </div>
-        {% endfor %}
+{% block title %}我的課程 - 成績管理系統{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h1>📚 我的課程</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem;">查看與管理您的選修課程成績</p>
     </div>
-    {% endif %}
-
-    <div class="add-course">
-        <a href="{% url 'add_course' %}" class="btn">新增課程</a>
+    
+    <div style="display: flex; gap: 1rem; align-items: center;">
+        <span class="user-pill">
+            已選 {{ courses|length }} 門課
+        </span>
+        <a href="{% url 'add_course' %}" class="btn btn-primary">
+            + 新增課程
+        </a>
     </div>
+</div>
 
+{% if courses %}
+<div class="card table-container">
     <table>
-        <tr>
-            <th>課程名稱</th>
-            <th>課程代碼</th>
-            <th>授課教師</th>
-            <th>期中考成績</th>
-            <th>期末考成績</th>
-            <th>平均分數</th>
-            <th>操作</th>
-        </tr>
-        {% for course_data in courses %}
-        <tr>
-            <td><a href="{% url 'course_detail' course_data.course.id %}">{{ course_data.course.course_name }}</a></td>
-            <td>{{ course_data.course.course_code }}</td>
-            <td>{{ course_data.course.teacher }}</td>
-            <td>{% if course_data.is_enrolled %}{{ course_data.midterm_score|default:"尚未登記" }}{% else %}-{% endif %}</td>
-            <td>{% if course_data.is_enrolled %}{{ course_data.final_score|default:"尚未登記" }}{% else %}-{% endif %}</td>
-            <td>{% if course_data.is_enrolled %}{{ course_data.average_score|default:"尚未計算" }}{% else %}-{% endif %}</td>
-            <td>
-                {% if course_data.is_enrolled %}
-                <form action="{% url 'drop_course' course_data.course.id %}" method="post" style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger" onclick="return confirm('確定要退選此課程嗎？')">退選</button>
-                </form>
-                {% else %}
-                <form action="{% url 'enroll_course' course_data.course.id %}" method="post" style="display:inline;">
-                    {% csrf_token %}
-                    <button type="submit" class="btn">選修</button>
-                </form>
-                {% endif %}
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="7">目前沒有任何課程</td>
-        </tr>
-        {% endfor %}
+        <thead>
+            <tr>
+                <th>課程名稱</th>
+                <th>課程代碼</th>
+                <th>授課教師</th>
+                <th style="text-align: center;">期中成績</th>
+                <th style="text-align: center;">期末成績</th>
+                <th style="text-align: center;">學期平均</th>
+                <th style="text-align: center;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course_data in courses %}
+            <tr>
+                <td data-label="課程名稱">
+                    <a href="{% url 'course_detail' course_data.course.id %}" style="font-weight: 600; color: var(--primary-color); text-decoration: none;">
+                        {{ course_data.course.course_name }}
+                    </a>
+                </td>
+                <td data-label="課程代碼">
+                    <code style="background: var(--background-color); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.85rem;">
+                        {{ course_data.course.course_code }}
+                    </code>
+                </td>
+                <td data-label="授課教師">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; justify-content: flex-end;">
+                        {% if course_data.course.teacher.profile.avatar %}
+                            <img src="{{ course_data.course.teacher.profile.avatar.url }}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                        {% else %}
+                            <span>👨‍🏫</span>
+                        {% endif %}
+                        {{ course_data.course.teacher.get_full_name|default:course_data.course.teacher.username }}
+                    </div>
+                </td>
+                <td style="text-align: center;" data-label="期中成績">
+                    {% if course_data.is_enrolled %}
+                        {% if course_data.midterm_score %}
+                            <span style="font-weight: 600;">{{ course_data.midterm_score }}</span>
+                        {% else %}
+                            <span style="color: var(--text-secondary);">-</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="color: var(--text-secondary);">-</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center;" data-label="期末成績">
+                    {% if course_data.is_enrolled %}
+                        {% if course_data.final_score %}
+                            <span style="font-weight: 600;">{{ course_data.final_score }}</span>
+                        {% else %}
+                            <span style="color: var(--text-secondary);">-</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="color: var(--text-secondary);">-</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center;" data-label="學期平均">
+                    {% if course_data.is_enrolled and course_data.average_score %}
+                        <span class="btn" style="padding: 0.25rem 0.75rem; background: var(--success-bg); color: var(--success-color); border: 1px solid var(--success-color); cursor: default;">
+                            {{ course_data.average_score|floatformat:1 }}
+                        </span>
+                    {% else %}
+                        <span style="color: var(--text-secondary);">-</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center;" data-label="操作">
+                    {% if course_data.is_enrolled %}
+                        <form action="{% url 'drop_course' course_data.course.id %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="return confirm('確定要退選此課程嗎？')">
+                                退選
+                            </button>
+                        </form>
+                    {% else %}
+                        <form action="{% url 'enroll_course' course_data.course.id %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                                選修
+                            </button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
+</div>
 
-    {% if overall_average %}
-    <h3>總平均：{{ overall_average|floatformat:2 }}</h3>
-    {% endif %}
-</body>
-</html>
+{% if overall_average %}
+<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+    <div class="card" style="padding: 1.5rem; min-width: 200px; text-align: center; background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: white; border: none;">
+        <h3 style="color: rgba(255,255,255,0.9); font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">學期總平均</h3>
+        <div style="font-size: 2.5rem; font-weight: 700;">{{ overall_average|floatformat:1 }}</div>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="card" style="padding: 4rem 2rem; text-align: center; margin-top: 2rem;">
+    <div style="font-size: 4rem; margin-bottom: 1rem;">📚</div>
+    <h3 style="margin-bottom: 0.5rem;">目前沒有課程</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">您還沒有選修任何課程，趕快去選些有趣的課吧！</p>
+    <a href="{% url 'add_course' %}" class="btn btn-primary">
+        + 新增或查看課程
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}
