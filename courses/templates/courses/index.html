@@ -201,8 +201,12 @@
 {% if user.is_authenticated %}
 <div class="welcome-card">
     <div class="user-profile">
-        <div class="avatar">
-            {{ user.first_name|default:user.username|make_list|first|upper }}
+        <div class="avatar" style="{% if user.profile.avatar %}background: none; padding: 0; overflow: hidden;{% endif %}">
+            {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar.url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+                {{ user.first_name|default:user.username|make_list|first|upper }}
+            {% endif %}
         </div>
         <div class="user-info">
             <h2>歡迎回來，{{ user.first_name|default:user.username }}！</h2>

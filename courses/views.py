@@ -35,8 +35,13 @@ def login(request):
 
 @login_required
 def course_list(request):
-    # 獲取所有課程，根據課程代碼排序
-    all_courses = Course.objects.all().order_by('course_code')
+    # 獲取課程列表
+    # 如果是教師，只能看到自己開設的課程
+    if hasattr(request.user, 'profile') and request.user.profile.role == 'teacher' and not request.user.is_superuser:
+        all_courses = Course.objects.filter(teacher=request.user).order_by('course_code')
+    else:
+        # 學生和管理員可以看到所有課程
+        all_courses = Course.objects.all().order_by('course_code')
     
     # 獲取當前學生的所有選課記錄
     enrollments = Enrollment.objects.filter(student=request.user).select_related('course')
@@ -249,6 +254,23 @@ def drop_course(request, course_id):
     enrollment.delete()
     messages.success(request, '退選成功！')
     return redirect('course_list')
+
+@login_required
+def delete_course(request, course_id):
+    course = get_object_or_404(Course, id=course_id)
+    
+    # Check permission: Only the course teacher or superuser can delete
+    if request.user != course.teacher and not request.user.is_superuser:
+        messages.error(request, '您沒有權限刪除此課程')
+        return redirect('teacher_dashboard')
+        
+    if request.method == 'POST':
+        course.delete()
+        messages.success(request, '課程已成功刪除')
+        return redirect('teacher_dashboard')
+        
+    # If not POST, redirect back (security precaution, though we will use POST form in UI)
+    return redirect('teacher_dashboard')
 
 @login_required
 def teacher_dashboard(request):

@@ -8,9 +8,14 @@
         <h1>📊 教師儀表板</h1>
         <p style="color: var(--text-secondary); margin-top: 0.5rem;">管理您的授課課程與學生成績</p>
     </div>
-    <a href="{% url 'index' %}" class="btn btn-secondary">
-        ← 返回首頁
-    </a>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'add_course' %}" class="btn btn-primary">
+            + 新增課程
+        </a>
+        <a href="{% url 'index' %}" class="btn btn-secondary">
+            ← 返回首頁
+        </a>
+    </div>
 </div>
 
 {% if my_courses %}
@@ -58,6 +63,12 @@
                         <a href="{% url 'course_detail' course.id %}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
                             ℹ️ 詳情
                         </a>
+                        <form action="{% url 'delete_course' course.id %}" method="post" style="display: inline;" onsubmit="return confirm('確定要刪除課程「{{ course.course_name }}」嗎？此動作無法復原！');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                                🗑️ 刪除
+                            </button>
+                        </form>
                     </div>
                 </td>
             </tr>

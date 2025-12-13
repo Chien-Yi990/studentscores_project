@@ -160,7 +160,9 @@
                               <!-- Teacher can create course for themselves? Assuming requirement meant admin does it, but user mentioned teacher capability too. We'll leave it simple for now -->
                         {% endif %}
                         
-                        <a href="{% url 'course_list' %}" class="nav-link">課程列表</a>
+                        {% if user.profile.role != 'teacher' %}
+                            <a href="{% url 'course_list' %}" class="nav-link">課程列表</a>
+                        {% endif %}
                         <a href="{% url 'edit_profile' %}" class="nav-link">設定</a>
                         <a href="{% url 'logout' %}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">登出</a>
                     {% else %}
