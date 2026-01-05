@@ -3,73 +3,67 @@
 {% block title %}編輯個人資料 - 成績管理系統{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 600px; margin: 2rem auto;">
-    <div class="card-header" style="text-align: center; border-bottom: none; padding-bottom: 0;">
-        <h1>✏️ 編輯個人資料</h1>
-        <p style="color: var(--text-secondary);">更新您的個人資訊與頭像</p>
+<div class="card" style="max-width: 580px; margin: 3rem auto; padding: 2.5rem;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">個人資料設定</h2>
+        <p style="color: var(--text-secondary);">管理您的姓名、大頭貼與聯絡電子郵件</p>
     </div>
 
-    <div style="padding: 1.5rem;">
-        {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-            <div class="alert-box alert-{{ message.tags }}">
-                {{ message }}
+    <div style="text-align: center; margin-bottom: 3rem; position: relative;">
+        {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}" alt="Avatar" style="width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: var(--shadow-md);">
+        {% else %}
+            <div style="width: 140px; height: 140px; border-radius: 50%; background: var(--primary-light); color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; font-weight: 800; margin: 0 auto; border: 4px solid white; box-shadow: var(--shadow-md);">
+                {{ user.first_name|default:user.username|make_list|first|upper }}
             </div>
-            {% endfor %}
-        </div>
         {% endif %}
+        <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+            當前帳號身分：
+            <span class="user-pill" style="display: inline-flex; vertical-align: middle;">
+                {% if user.is_superuser %}管理員{% elif user.profile.role == 'teacher' %}授課教師{% else %}學生{% endif %}
+            </span>
+        </div>
+    </div>
 
-        <div style="text-align: center; margin-bottom: 2rem;">
-            {% if user.profile.avatar %}
-                <img src="{{ user.profile.avatar.url }}" alt="Avatar" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary-color);">
-            {% else %}
-                <div style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--hover-color)); color: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; margin: 0 auto; border: 4px solid white; box-shadow: var(--shadow-sm);">
-                    {{ user.first_name|default:user.username|make_list|first|upper }}
-                </div>
-            {% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="username">登入帳號</label>
+            <input type="text" id="username" value="{{ user.username }}" class="form-control" disabled style="opacity: 0.6; background-color: var(--background-color);">
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">帳號名稱無法修改</p>
         </div>
 
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label for="username">帳號</label>
-                <input type="text" id="username" value="{{ user.username }}" class="form-control" disabled style="background-color: var(--background-color); cursor: not-allowed;">
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">帳號無法修改</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="form-group">
+                <label for="first_name">姓氏 (Last Name)</label>
+                <input type="text" id="first_name" name="first_name" class="form-control" value="{{ user.first_name }}" placeholder="請輸入姓氏">
             </div>
+            <div class="form-group">
+                <label for="last_name">名字 (First Name)</label>
+                <input type="text" id="last_name" name="last_name" class="form-control" value="{{ user.last_name }}" placeholder="請輸入名字">
+            </div>
+        </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
-                <div class="form-group">
-                    <label for="first_name">姓氏</label>
-                    <input type="text" id="first_name" name="first_name" class="form-control" value="{{ user.first_name }}" placeholder="請輸入姓氏">
-                </div>
-                <div class="form-group">
-                    <label for="last_name">名字</label>
-                    <input type="text" id="last_name" name="last_name" class="form-control" value="{{ user.last_name }}" placeholder="請輸入名字">
-                </div>
-            </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="email">電子郵件 (Email) *</label>
+            <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required placeholder="your.name@example.com">
+        </div>
 
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required placeholder="請輸入email地址">
-            </div>
+        <div class="form-group" style="margin-bottom: 2.5rem;">
+            <label for="avatar">更換個人頭像</label>
+            <input type="file" id="avatar" name="avatar" class="form-control" accept="image/*" style="padding: 0.6rem;">
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem;">建議上傳正方形圖片，支援 JPG、PNG 格式</p>
+        </div>
 
-            <div class="form-group" style="margin-bottom: 2rem;">
-                <label for="avatar">更換頭像</label>
-                <input type="file" id="avatar" name="avatar" class="form-control" accept="image/*" style="padding: 0.6rem;">
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">支援 JPG、PNG 等圖片格式</div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <button type="submit" class="btn btn-primary" style="justify-content: center;">
-                    💾 儲存變更
-                </button>
-                <a href="{% url 'index' %}" class="btn btn-secondary" style="justify-content: center;">
-                    ← 返回首頁
-                </a>
-            </div>
-        </form>
-    </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <a href="{% url 'index' %}" class="btn btn-secondary">
+                取消返回
+            </a>
+            <button type="submit" class="btn btn-primary">
+                儲存變更
+            </button>
+        </div>
+    </form>
 </div>
 {% endblock %}

@@ -3,19 +3,14 @@
 {% block title %}教師儀表板 - 成績管理系統{% endblock %}
 
 {% block content %}
-<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<div class="page-header">
     <div>
-        <h1>📊 教師儀表板</h1>
-        <p style="color: var(--text-secondary); margin-top: 0.5rem;">管理您的授課課程與學生成績</p>
+        <h1>教師儀表板</h1>
+        <p>在這裡管理您的授課課程、錄入學生成績與查看各班平均</p>
     </div>
-    <div style="display: flex; gap: 1rem;">
-        <a href="{% url 'add_course' %}" class="btn btn-primary">
-            + 新增課程
-        </a>
-        <a href="{% url 'index' %}" class="btn btn-secondary">
-            ← 返回首頁
-        </a>
-    </div>
+    <a href="{% url 'add_course' %}" class="btn btn-primary">
+        + 創建新課程
+    </a>
 </div>
 
 {% if my_courses %}
@@ -23,11 +18,11 @@
     <table>
         <thead>
             <tr>
-                <th>課程代碼</th>
-                <th>課程名稱</th>
-                <th style="text-align: center;">修課人數</th>
-                <th style="text-align: center;">班級平均</th>
-                <th style="text-align: right;">操作</th>
+                <th style="width: 15%;">課程代碼</th>
+                <th style="width: 30%;">課程名稱</th>
+                <th style="text-align: center; width: 15%;">修課人數</th>
+                <th style="text-align: center; width: 15%;">班級平均</th>
+                <th style="text-align: right; width: 25%;">操作</th>
             </tr>
         </thead>
         <tbody>
@@ -39,7 +34,7 @@
                     </code>
                 </td>
                 <td data-label="課程名稱">
-                    <a href="{% url 'course_detail' course.id %}" style="font-weight: 600; color: var(--text-main); text-decoration: none;">
+                    <a href="#" style="font-weight: 600; color: var(--text-main); text-decoration: none;">
                         {{ course.course_name }}
                     </a>
                 </td>
@@ -57,16 +52,13 @@
                 </td>
                 <td style="text-align: right;" data-label="操作">
                     <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
-                        <a href="{% url 'grade_course' course.id %}" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
-                            📝 輸入成績
-                        </a>
-                        <a href="{% url 'course_detail' course.id %}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
-                            ℹ️ 詳情
+                        <a href="{% url 'course_detail' course.id %}" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+                            管理詳情
                         </a>
                         <form action="{% url 'delete_course' course.id %}" method="post" style="display: inline;" onsubmit="return confirm('確定要刪除課程「{{ course.course_name }}」嗎？此動作無法復原！');">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
-                                🗑️ 刪除
+                                刪除
                             </button>
                         </form>
                     </div>
@@ -79,7 +71,7 @@
 
 {% else %}
 <div class="card" style="padding: 4rem 2rem; text-align: center; margin-top: 2rem;">
-    <div style="font-size: 4rem; margin-bottom: 1rem;">🧑‍🏫</div>
+    <div style="font-size: 4rem; margin-bottom: 1rem; color: var(--text-secondary);">—</div>
     <h3 style="margin-bottom: 0.5rem;">目前沒有負責的課程</h3>
     <p style="color: var(--text-secondary); margin-bottom: 2rem;">您目前沒有教授任何課程，請聯繫管理員分配課程。</p>
 </div>

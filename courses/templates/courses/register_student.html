@@ -3,99 +3,49 @@
 {% block title %}註冊學生帳號 - 成績管理系統{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 450px; margin: 2rem auto;">
-    <div class="card-header" style="text-align: center; border-bottom: none; padding-bottom: 0;">
-        <h1>👨‍🎓 註冊學生帳號</h1>
+<div class="card" style="max-width: 480px; margin: 3rem auto; padding: 2.5rem;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">註冊學生帳號</h2>
         <p style="color: var(--text-secondary);">加入我們的線上成績管理系統</p>
     </div>
 
-    <div style="padding: 1.5rem;">
-        {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-            <div class="alert-box alert-{{ message.tags }}">
-                {{ message }}
-            </div>
-            {% endfor %}
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="username">帳號 (Username) *</label>
+            <input type="text" id="username" name="username" class="form-control" required placeholder="3-30 個英數字" value="{{ username|default:'' }}" autofocus>
         </div>
-        {% endif %}
 
-        <form method="post">
-            {% csrf_token %}
-
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label for="username">帳號 (Username) *</label>
-                <input 
-                    type="text" 
-                    id="username" 
-                    name="username" 
-                    class="form-control"
-                    required 
-                    placeholder="輸入帳號"
-                    minlength="3"
-                    maxlength="30"
-                    pattern="^[a-zA-Z0-9_-]+$"
-                    title="只允許英數字、底線和連字號"
-                    value="{{ username|default:'' }}">
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">3-30 個字符，只允許英數字、底線和連字號</div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label for="email">Email 地址 *</label>
-                <input 
-                    type="email" 
-                    id="email" 
-                    name="email" 
-                    class="form-control"
-                    required 
-                    placeholder="輸入電子郵件"
-                    value="{{ email|default:'' }}">
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">確保使用有效的電子郵件地址</div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label for="password">密碼 (Password) *</label>
-                <input 
-                    type="password" 
-                    id="password" 
-                    name="password" 
-                    class="form-control"
-                    required 
-                    placeholder="輸入密碼"
-                    minlength="6"
-                    title="密碼至少 6 個字符">
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">至少 6 個字符，建議包含大小寫、數字和特殊符號</div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 2rem;">
-                <label for="password_confirm">確認密碼 *</label>
-                <input 
-                    type="password" 
-                    id="password_confirm" 
-                    name="password_confirm" 
-                    class="form-control"
-                    required 
-                    placeholder="再次輸入密碼">
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">必須與上面的密碼相同</div>
-            </div>
-
-            <div style="display: grid; gap: 1rem;">
-                <button type="submit" class="btn btn-primary" style="justify-content: center;">
-                    ✓ 建立帳號
-                </button>
-                <a href="{% url 'login' %}" class="btn btn-secondary" style="justify-content: center;">
-                    ← 返回登入
-                </a>
-            </div>
-        </form>
-
-        <div style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
-            已有帳號？<a href="{% url 'login' %}" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">立即登入 →</a>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="email">電子郵件 *</label>
+            <input type="email" id="email" name="email" class="form-control" required placeholder="example@email.com" value="{{ email|default:'' }}">
         </div>
-        <div style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
-            我是教師？<a href="{% url 'register_teacher' %}" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">註冊教師帳號</a>
+
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="password">設定密碼 (Password) *</label>
+            <input type="password" id="password" name="password" class="form-control" required placeholder="至少 6 個字符" minlength="6">
         </div>
-    </div>
+
+        <div class="form-group" style="margin-bottom: 2rem;">
+            <label for="password_confirm">確認密碼 *</label>
+            <input type="password" id="password_confirm" name="password_confirm" class="form-control" required placeholder="再次輸入密碼">
+        </div>
+
+        <div style="display: grid; gap: 1rem;">
+            <button type="submit" class="btn btn-primary" style="padding: 0.85rem; font-size: 1rem;">
+                建立帳號
+            </button>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.03);">
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">已經有帳號了？</p>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <a href="{% url 'login' %}" class="btn btn-secondary btn-sm" style="color: var(--primary-color);">立即登入</a>
+                <a href="{% url 'register_teacher' %}" class="btn btn-secondary btn-sm" style="color: var(--accent-color);">註冊教師帳號</a>
+            </div>
+        </div>
+    </form>
 </div>
 
 <script>

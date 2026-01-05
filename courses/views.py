@@ -14,7 +14,21 @@ def is_admin(user):
 
 def index(request):
     if request.user.is_authenticated:
-        return render(request, 'courses/index.html')
+        # 如果是教師，將教師儀表板作為首頁
+        if hasattr(request.user, 'profile') and request.user.profile.role == 'teacher' and not request.user.is_superuser:
+            return redirect('teacher_dashboard')
+        # 如果是學生，將我的課程作為首頁
+        if hasattr(request.user, 'profile') and request.user.profile.role == 'student':
+            return redirect('course_list')
+            
+        # 管理員首頁統計資料
+        stats = {
+            'total_students': User.objects.filter(profile__role='student').count(),
+            'total_teachers': User.objects.filter(profile__role='teacher').count(),
+            'total_courses': Course.objects.count(),
+            'total_enrollments': Enrollment.objects.count(),
+        }
+        return render(request, 'courses/index.html', {'stats': stats})
     else:
         return redirect('login')
 
@@ -35,13 +49,13 @@ def login(request):
 
 @login_required
 def course_list(request):
-    # 獲取課程列表
-    # 如果是教師，只能看到自己開設的課程
+    # 如果是教師，重定向到教師面板
     if hasattr(request.user, 'profile') and request.user.profile.role == 'teacher' and not request.user.is_superuser:
-        all_courses = Course.objects.filter(teacher=request.user).order_by('course_code')
-    else:
-        # 學生和管理員可以看到所有課程
-        all_courses = Course.objects.all().order_by('course_code')
+        return redirect('teacher_dashboard')
+    
+    # 以下只處理學生和管理員的邏輯
+    # 獲取所有課程
+    all_courses = Course.objects.all().order_by('course_code')
     
     # 獲取當前學生的所有選課記錄
     enrollments = Enrollment.objects.filter(student=request.user).select_related('course')
@@ -81,9 +95,29 @@ def course_list(request):
     
     context = {
         'courses': courses_with_scores,
-        'overall_average': overall_average
+        'overall_average': overall_average,
+        'enrolled_count': len(enrolled_courses)
     }
     return render(request, 'courses/course_list.html', context)
+
+@login_required
+def student_course_view(request, course_id):
+    course = get_object_or_404(Course, id=course_id)
+    enrollment = Enrollment.objects.filter(course=course, student=request.user).first()
+    
+    # 如果是教師或管理員，訪問此頁面時可能沒有選課記錄，我們根據角色判斷
+    if not enrollment and not request.user.is_superuser and not (hasattr(request.user, 'profile') and request.user.profile.role == 'teacher'):
+        messages.warning(request, '您尚未選修此課程，無法查看詳情。')
+        return redirect('course_list')
+    
+    comments = course.comments.all().order_by('-created_at')
+    
+    context = {
+        'course': course,
+        'enrollment': enrollment,
+        'comments': comments
+    }
+    return render(request, 'courses/student_course_detail.html', context)
 
 @login_required
 def course_detail(request, course_id):
@@ -92,11 +126,44 @@ def course_detail(request, course_id):
     current_user_enrolled = enrollments.filter(student=request.user).exists()
     comments = course.comments.all().order_by('-created_at')
     
+    # 權限檢查：是否為此課程的老師或管理員
+    user_is_teacher = request.user == course.teacher or request.user.is_superuser
+    
+    # 如果是老師提交成績
+    if request.method == 'POST' and user_is_teacher and 'save_grades' in request.POST:
+        try:
+            for enrollment in enrollments:
+                midterm_key = f'midterm_{enrollment.id}'
+                final_key = f'final_{enrollment.id}'
+                
+                midterm_score = request.POST.get(midterm_key)
+                final_score = request.POST.get(final_key)
+                
+                if midterm_score:
+                    enrollment.midterm_score = float(midterm_score)
+                else:
+                    enrollment.midterm_score = None
+                    
+                if final_score:
+                    enrollment.final_score = float(final_score)
+                else:
+                    enrollment.final_score = None
+                    
+                enrollment.full_clean()
+                enrollment.save()
+                
+            messages.success(request, '成績已成功儲存')
+            return redirect('course_detail', course_id=course.id)
+        except ValueError:
+            messages.error(request, '輸入的分數格式錯誤')
+        except ValidationError as e:
+            messages.error(request, f'儲存失敗: {e}')
+
     context = {
         'course': course,
         'enrollments': enrollments,
         'is_enrolled': current_user_enrolled,
-        'user_is_teacher': request.user == course.teacher or request.user.is_superuser,
+        'user_is_teacher': user_is_teacher,
         'comments': comments
     }
     return render(request, 'courses/course_detail.html', context)
@@ -194,34 +261,61 @@ def add_course(request):
         messages.error(request, '您沒有權限執行此操作')
         return redirect('index')
 
-    teachers = User.objects.filter(profile__role='teacher') if request.user.is_superuser else [request.user]
+    # 如果是管理員，可以選擇所有教師；如果是教師，只能選擇自己
+    is_admin = request.user.is_superuser
+    teachers = User.objects.filter(profile__role='teacher') if is_admin else [request.user]
 
     if request.method == 'POST':
         course_code = request.POST.get('course_code')
         course_name = request.POST.get('course_name')
-        teacher_id = request.POST.get('teacher')
+        
+        # 如果是教師，自動使用當前用戶作為任課教師
+        if is_admin:
+            teacher_id = request.POST.get('teacher')
+        else:
+            teacher_id = request.user.id
         
         # 先驗證課程代碼格式
         try:
             validate_course_code(course_code)
         except ValidationError as e:
             messages.error(request, e.message)
-            return render(request, 'courses/add_course.html', {'teachers': teachers})
+            return render(request, 'courses/add_course.html', {
+                'teachers': teachers,
+                'is_admin': is_admin
+            })
 
         # 檢查課程代碼是否重複
         if Course.objects.filter(course_code=course_code).exists():
             messages.error(request, f'課程代碼 {course_code} 已經存在，請使用其他代碼。')
-            return render(request, 'courses/add_course.html', {'teachers': teachers})
+            return render(request, 'courses/add_course.html', {
+                'teachers': teachers,
+                'is_admin': is_admin
+            })
         
         try:
             teacher_user = User.objects.get(id=teacher_id)
+            
+            # 如果是教師，確保只能設定自己為任課教師
+            if not is_admin and teacher_user != request.user:
+                messages.error(request, '您只能將自己設為任課教師')
+                return render(request, 'courses/add_course.html', {
+                    'teachers': teachers,
+                    'is_admin': is_admin
+                })
+            
             course = Course.objects.create(
                 course_code=course_code,
                 course_name=course_name,
                 teacher=teacher_user
             )
             messages.success(request, '課程新增成功！')
-            return redirect('course_list')
+            
+            # 教師新增後跳轉到教師面板，管理員跳轉到課程列表
+            if is_admin:
+                return redirect('course_list')
+            else:
+                return redirect('teacher_dashboard')
         except User.DoesNotExist:
              messages.error(request, '選擇的教師不存在')
         except ValidationError as e:
@@ -232,10 +326,14 @@ def add_course(request):
         return render(request, 'courses/add_course.html', {
             'course_name': course_name,
             'course_code': course_code,
-            'teachers': teachers
+            'teachers': teachers,
+            'is_admin': is_admin
         })
     
-    return render(request, 'courses/add_course.html', {'teachers': teachers})
+    return render(request, 'courses/add_course.html', {
+        'teachers': teachers,
+        'is_admin': is_admin
+    })
 
 @login_required
 def enroll_course(request, course_id):
@@ -459,6 +557,8 @@ def add_comment(request, course_id):
             messages.success(request, '留言已發布')
         else:
             messages.error(request, '留言內容不能為空')
+    if hasattr(request.user, 'profile') and request.user.profile.role == 'student':
+        return redirect('student_course_detail', course_id=course.id)
     return redirect('course_detail', course_id=course.id)
 
 @login_required
@@ -466,6 +566,8 @@ def edit_comment(request, comment_id):
     comment = get_object_or_404(Comment, id=comment_id)
     if request.user != comment.user:
         messages.error(request, '您沒有權限修改此留言')
+        if hasattr(request.user, 'profile') and request.user.profile.role == 'student':
+            return redirect('student_course_detail', course_id=comment.course.id)
         return redirect('course_detail', course_id=comment.course.id)
         
     if request.method == 'POST':
@@ -476,6 +578,8 @@ def edit_comment(request, comment_id):
             messages.success(request, '留言已更新')
         else:
             messages.error(request, '留言內容不能為空')
+    if hasattr(request.user, 'profile') and request.user.profile.role == 'student':
+        return redirect('student_course_detail', course_id=comment.course.id)
     return redirect('course_detail', course_id=comment.course.id)
 
 @login_required
@@ -483,11 +587,15 @@ def delete_comment(request, comment_id):
     comment = get_object_or_404(Comment, id=comment_id)
     if request.user != comment.user and not request.user.is_superuser:
         messages.error(request, '您沒有權限刪除此留言')
+        if hasattr(request.user, 'profile') and request.user.profile.role == 'student':
+            return redirect('student_course_detail', course_id=comment.course.id)
         return redirect('course_detail', course_id=comment.course.id)
     
     course_id = comment.course.id
     comment.delete()
     messages.success(request, '留言已刪除')
+    if hasattr(request.user, 'profile') and request.user.profile.role == 'student':
+        return redirect('student_course_detail', course_id=course_id)
     return redirect('course_detail', course_id=course_id)
 
 @login_required

@@ -3,10 +3,10 @@
 {% block title %}登入 - 成績系統{% endblock %}
 
 {% block content %}
-<div class="card" style="max-width: 450px; margin: 4rem auto; padding: 1.5rem;">
-    <div style="text-align: center; margin-bottom: 2rem;">
-        <h2 style="color: var(--primary-color); font-size: 1.8rem; margin-bottom: 0.5rem;">🔑</h2>
-        <h2>登入成績系統</h2>
+<div class="card" style="max-width: 440px; margin: 4rem auto; padding: 2.5rem;">
+    <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">用戶登入</h2>
+        <p style="color: var(--text-secondary);">請輸入您的帳號密碼以繼續</p>
     </div>
 
     <form method="post">
@@ -17,21 +17,20 @@
             <input type="text" name="username" id="username" class="form-control" required placeholder="請輸入帳號" autofocus>
         </div>
 
-        <div class="form-group" style="margin-bottom: 1.5rem;">
+        <div class="form-group" style="margin-bottom: 2rem;">
             <label for="password">密碼</label>
             <input type="password" name="password" id="password" class="form-control" required placeholder="請輸入密碼">
         </div>
 
-        <div style="display: grid; gap: 1rem; margin-top: 2rem;">
-            <button type="submit" class="btn btn-primary" style="justify-content: center; width: 100%;">登入</button>
-        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+            登入系統
+        </button>
 
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.95rem;">
-            還沒有帳號？
-            <div style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
-                <a href="{% url 'register_student' %}" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">註冊學生帳號</a>
-                <span style="color: var(--text-secondary); font-size: 0.85rem;">或</span>
-                <a href="{% url 'register_teacher' %}" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">註冊教師帳號</a>
+        <div style="text-align: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.03);">
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">還沒有帳號嗎？</p>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <a href="{% url 'register_student' %}" class="btn btn-secondary btn-sm" style="color: var(--primary-color);">註冊學生帳號</a>
+                <a href="{% url 'register_teacher' %}" class="btn btn-secondary btn-sm" style="color: var(--accent-color);">註冊教師帳號</a>
             </div>
         </div>
 

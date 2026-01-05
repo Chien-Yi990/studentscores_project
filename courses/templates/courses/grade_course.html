@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
     <div>
-        <h1>📊 成績管理</h1>
+        <h1>成績管理</h1>
         <div style="font-size: 1.1rem; color: var(--text-secondary);">
             {{ course.course_name }} <span class="user-pill">{{ course.course_code }}</span>
         </div>
@@ -23,10 +23,10 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="min-width: 200px;">學生</th>
-                        <th style="text-align: center; width: 200px;">期中考成績</th>
-                        <th style="text-align: center; width: 200px;">期末考成績</th>
-                        <th style="text-align: center;">目前平均</th>
+                        <th style="width: 40%;">學生</th>
+                        <th style="text-align: center; width: 20%;">期中考成績</th>
+                        <th style="text-align: center; width: 20%;">期末考成績</th>
+                        <th style="text-align: center; width: 20%;">目前平均</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,7 +56,7 @@
                                    name="midterm_{{ enrollment.id }}" 
                                    value="{{ enrollment.midterm_score|default:'' }}"
                                    class="form-control"
-                                   style="text-align: center; font-weight: 600;"
+                                   style="text-align: center; font-weight: 600; max-width: 100px; margin: 0 auto;"
                                    placeholder="-">
                         </td>
                         <td style="text-align: center;" data-label="期末考成績">
@@ -64,7 +64,7 @@
                                    name="final_{{ enrollment.id }}" 
                                    value="{{ enrollment.final_score|default:'' }}"
                                    class="form-control"
-                                   style="text-align: center; font-weight: 600;"
+                                   style="text-align: center; font-weight: 600; max-width: 100px; margin: 0 auto;"
                                    placeholder="-">
                         </td>
                         <td style="text-align: center;" data-label="目前平均">
@@ -85,13 +85,13 @@
         <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
             <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary">取消</a>
             <button type="submit" class="btn btn-primary">
-                💾 儲存成績
+                儲存成績
             </button>
         </div>
     </form>
     {% else %}
     <div style="text-align: center; padding: 4rem 2rem;">
-        <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">📝</div>
+        <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; color: var(--text-secondary);">—</div>
         <h3>暫無學生選修</h3>
         <p style="color: var(--text-secondary);">目前沒有學生選修此課程，無法進行評分。</p>
         <div style="margin-top: 2rem;">

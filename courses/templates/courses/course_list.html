@@ -3,19 +3,22 @@
 {% block title %}我的課程 - 成績管理系統{% endblock %}
 
 {% block content %}
-<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+<div class="page-header">
     <div>
-        <h1>📚 我的課程</h1>
-        <p style="color: var(--text-secondary); margin-top: 0.5rem;">查看與管理您的選修課程成績</p>
+        <h1>我的課程</h1>
+        <p>在這裡管理您參與的所有課程與學習進度</p>
     </div>
     
     <div style="display: flex; gap: 1rem; align-items: center;">
-        <span class="user-pill">
-            已選 {{ courses|length }} 門課
-        </span>
-        <a href="{% url 'add_course' %}" class="btn btn-primary">
-            + 新增課程
-        </a>
+        <div class="user-pill">
+            <span>已選修 {{ enrolled_count }} 門課程</span>
+        </div>
+        {% if overall_average %}
+        <div class="user-pill" style="background: var(--primary-color); color: white; border: none; padding: 0.4rem 1.25rem;">
+            <span style="opacity: 0.85; font-size: 0.75rem; margin-right: 0.6rem; font-weight: 500;">學期總平均</span>
+            <span style="font-size: 1.15rem; font-weight: 800;">{{ overall_average|floatformat:1 }}</span>
+        </div>
+        {% endif %}
     </div>
 </div>
 
@@ -24,34 +27,40 @@
     <table>
         <thead>
             <tr>
-                <th>課程名稱</th>
-                <th>課程代碼</th>
-                <th>授課教師</th>
-                <th style="text-align: center;">期中成績</th>
-                <th style="text-align: center;">期末成績</th>
-                <th style="text-align: center;">學期平均</th>
-                <th style="text-align: center;">操作</th>
+                <th style="width: 15%;">課程代碼</th>
+                <th style="width: 25%;">課程名稱</th>
+                <th style="width: 15%;">授課教師</th>
+                <th style="text-align: center; width: 10%;">期中成績</th>
+                <th style="text-align: center; width: 10%;">期末成績</th>
+                <th style="text-align: center; width: 10%;">學期平均</th>
+                <th style="text-align: center; width: 15%;">操作</th>
             </tr>
         </thead>
         <tbody>
             {% for course_data in courses %}
             <tr>
-                <td data-label="課程名稱">
-                    <a href="{% url 'course_detail' course_data.course.id %}" style="font-weight: 600; color: var(--primary-color); text-decoration: none;">
-                        {{ course_data.course.course_name }}
-                    </a>
-                </td>
                 <td data-label="課程代碼">
                     <code style="background: var(--background-color); padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.85rem;">
                         {{ course_data.course.course_code }}
                     </code>
                 </td>
+                <td data-label="課程名稱">
+                    {% if course_data.is_enrolled %}
+                        <a href="{% url 'student_course_detail' course_data.course.id %}" style="font-weight: 600; color: var(--primary-color); text-decoration: none;">
+                            {{ course_data.course.course_name }}
+                        </a>
+                    {% else %}
+                        <span style="font-weight: 600; color: var(--text-secondary);">
+                            {{ course_data.course.course_name }}
+                        </span>
+                    {% endif %}
+                </td>
                 <td data-label="授課教師">
-                    <div style="display: flex; align-items: center; gap: 0.5rem; justify-content: flex-end;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
                         {% if course_data.course.teacher.profile.avatar %}
                             <img src="{{ course_data.course.teacher.profile.avatar.url }}" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
                         {% else %}
-                            <span>👨‍🏫</span>
+                            <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--border-color); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">👤</div>
                         {% endif %}
                         {{ course_data.course.teacher.get_full_name|default:course_data.course.teacher.username }}
                     </div>
@@ -80,7 +89,7 @@
                 </td>
                 <td style="text-align: center;" data-label="學期平均">
                     {% if course_data.is_enrolled and course_data.average_score %}
-                        <span class="btn" style="padding: 0.25rem 0.75rem; background: var(--success-bg); color: var(--success-color); border: 1px solid var(--success-color); cursor: default;">
+                        <span class="user-pill" style="background: var(--primary-light); color: var(--primary-color); font-weight: bold;">
                             {{ course_data.average_score|floatformat:1 }}
                         </span>
                     {% else %}
@@ -89,17 +98,17 @@
                 </td>
                 <td style="text-align: center;" data-label="操作">
                     {% if course_data.is_enrolled %}
-                        <form action="{% url 'drop_course' course_data.course.id %}" method="post" style="display: inline;">
+                        <form action="{% url 'drop_course' course_data.course.id %}" method="post" onsubmit="return confirm('確定要退選課程「{{ course_data.course.course_name }}」嗎？');">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="return confirm('確定要退選此課程嗎？')">
-                                退選
+                            <button type="submit" class="btn btn-secondary btn-sm" style="color: var(--danger-color); border-color: var(--danger-color);">
+                                退選課程
                             </button>
                         </form>
                     {% else %}
-                        <form action="{% url 'enroll_course' course_data.course.id %}" method="post" style="display: inline;">
+                        <form action="{% url 'enroll_course' course_data.course.id %}" method="post">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
-                                選修
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                立即選修
                             </button>
                         </form>
                     {% endif %}
@@ -110,23 +119,13 @@
     </table>
 </div>
 
-{% if overall_average %}
-<div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
-    <div class="card" style="padding: 1.5rem; min-width: 200px; text-align: center; background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: white; border: none;">
-        <h3 style="color: rgba(255,255,255,0.9); font-size: 0.9rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">學期總平均</h3>
-        <div style="font-size: 2.5rem; font-weight: 700;">{{ overall_average|floatformat:1 }}</div>
-    </div>
-</div>
-{% endif %}
+
 
 {% else %}
 <div class="card" style="padding: 4rem 2rem; text-align: center; margin-top: 2rem;">
-    <div style="font-size: 4rem; margin-bottom: 1rem;">📚</div>
-    <h3 style="margin-bottom: 0.5rem;">目前沒有課程</h3>
-    <p style="color: var(--text-secondary); margin-bottom: 2rem;">您還沒有選修任何課程，趕快去選些有趣的課吧！</p>
-    <a href="{% url 'add_course' %}" class="btn btn-primary">
-        + 新增或查看課程
-    </a>
+    <div style="font-size: 4rem; margin-bottom: 1rem; color: var(--text-secondary);">—</div>
+    <h3 style="margin-bottom: 0.5rem;">目前沒有選課記錄</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">您尚未選修任何課程。</p>
 </div>
 {% endif %}
 

@@ -11,125 +11,14 @@
     {% load static %}
     <link rel="stylesheet" href="{% static 'courses/css/style.css' %}">
     
-    <style>
-        /* Utility overrides if needed for specific layout adjustments not in style.css */
-        .wrapper {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-        
-        .main-container {
-            flex: 1;
-            max-width: 1200px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-        }
-
-        /* Header specific style tweaks */
-        .header-inner {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 1rem 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .brand-logo {
-            font-size: 1.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .nav-menu {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-        }
-
-        .nav-link {
-            text-decoration: none;
-            color: var(--text-secondary);
-            font-weight: 500;
-            font-size: 0.95rem;
-            transition: color 0.2s;
-        }
-
-        .nav-link:hover, .nav-link.active {
-            color: var(--primary-color);
-        }
-
-        .user-pill {
-            background: var(--background-color);
-            padding: 0.5rem 1rem;
-            border-radius: 2rem;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            border: 1px solid var(--border-color);
-        }
-
-        .alert-box {
-            padding: 1rem;
-            border-radius: 0.75rem;
-            margin-bottom: 1.5rem;
-            border-left: 4px solid transparent;
-            animation: slideIn 0.3s ease-out;
-        }
-        
-        .alert-success {
-            background: var(--success-bg);
-            color: #064e3b; /* darker green text */
-            border-left-color: var(--success-color);
-        }
-        
-        .alert-error {
-            background: var(--danger-bg);
-            color: #7f1d1d; /* darker red text */
-            border-left-color: var(--danger-color);
-        }
-        
-        .alert-warning {
-            background: var(--warning-bg);
-            color: #78350f; /* darker yellow/brown */
-            border-left-color: var(--warning-color);
-        }
-
-        footer {
-            background: white;
-            border-top: 1px solid var(--border-color);
-            padding: 2rem 0;
-            margin-top: auto;
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 0.875rem;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        {% block styles %}{% endblock %}
-    </style>
+    {% block styles %}{% endblock %}
 </head>
 <body>
     <div class="wrapper">
         <nav class="navbar">
             <div class="header-inner">
                 <a href="{% url 'index' %}" class="brand-logo">
-                    <span>✨</span> 成績管理系統
+                    成績管理系統
                 </a>
                 
                 <div class="nav-menu">
@@ -138,36 +27,36 @@
                             {% if user.profile.avatar %}
                                 <img src="{{ user.profile.avatar.url }}" alt="avatar" style="width:24px; height:24px; border-radius:50%; object-fit:cover;">
                             {% else %}
-                                <span>👤</span>
+                                <span style="width:24px; height:24px; border-radius:50%; background: var(--primary-color); color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold;">{{ user.first_name|default:user.username|make_list|first|upper }}</span>
                             {% endif %}
                             
                             {{ user.first_name|default:user.username }}
                             
                             {% if user.is_superuser %}
-                                <span style="color:var(--primary-color);">(管理員)</span>
+                                <span style="opacity: 0.7; font-size: 0.75rem;">(管理員)</span>
                             {% elif user.profile.role == 'teacher' %}
-                                <span style="color:var(--accent-color);">(教師)</span>
+                                <span style="opacity: 0.7; font-size: 0.75rem;">(教師)</span>
                             {% else %}
-                                <span style="color:var(--text-secondary);">(學生)</span>
+                                <span style="opacity: 0.7; font-size: 0.75rem;">(學生)</span>
                             {% endif %}
                         </div>
 
                         {% if user.is_superuser %}
                             <a href="{% url 'register_teacher' %}" class="nav-link">新增教師</a>
                             <a href="{% url 'add_course' %}" class="nav-link">新增課程</a>
+                            <a href="{% url 'course_list' %}" class="nav-link">課程列表</a>
                         {% elif user.profile.role == 'teacher' %}
                             <a href="{% url 'teacher_dashboard' %}" class="nav-link">教師面板</a>
-                              <!-- Teacher can create course for themselves? Assuming requirement meant admin does it, but user mentioned teacher capability too. We'll leave it simple for now -->
+                            <a href="{% url 'add_course' %}" class="nav-link">新增課程</a>
+                        {% else %}
+                            <a href="{% url 'course_list' %}" class="nav-link">我的課程</a>
                         {% endif %}
                         
-                        {% if user.profile.role != 'teacher' %}
-                            <a href="{% url 'course_list' %}" class="nav-link">課程列表</a>
-                        {% endif %}
                         <a href="{% url 'edit_profile' %}" class="nav-link">設定</a>
-                        <a href="{% url 'logout' %}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">登出</a>
+                        <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.8rem;">登出</a>
                     {% else %}
                         <a href="{% url 'login' %}" class="nav-link">登入</a>
-                        <a href="{% url 'register_student' %}" class="btn btn-primary">註冊</a>
+                        <a href="{% url 'register_student' %}" class="btn btn-primary btn-sm">註冊</a>
                     {% endif %}
                 </div>
             </div>
@@ -175,24 +64,39 @@
 
         <main class="main-container">
             {% if messages %}
-            <div class="messages">
+            <div class="messages-container">
                 {% for message in messages %}
                 <div class="alert-box alert-{{ message.tags }}">
-                    {{ message }}
+                    <span>{{ message }}</span>
                 </div>
                 {% endfor %}
             </div>
+            
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const alerts = document.querySelectorAll('.alert-box');
+                    alerts.forEach(alert => {
+                        // 3秒後開始消失動畫
+                        setTimeout(() => {
+                            alert.classList.add('fade-out');
+                            // 動畫結束後(0.4s)從 DOM 移除
+                            alert.addEventListener('animationend', () => {
+                                alert.remove();
+                                // 如果 container 空了也可以考慮隱藏 container
+                                const container = document.querySelector('.messages-container');
+                                if (container && container.children.length === 0) {
+                                    // container.remove(); 
+                                }
+                            });
+                        }, 3000);
+                    });
+                });
+            </script>
             {% endif %}
 
             {% block content %}
             {% endblock %}
         </main>
-
-        <footer>
-            <div class="footer-content">
-                &copy; 2025 Student Score Management System. Designed with <span style="color:var(--danger-color)">❤</span>
-            </div>
-        </footer>
     </div>
 </body>
 </html>
